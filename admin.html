@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumi Lash Studio — Staff Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #F3F0EA; color: #1A1A1A; min-height: 100vh; }
+
+    /* ── Auth ── */
+    #auth-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:#1A1A1A; position:relative; overflow:hidden; }
+    #auth-screen::before { content:'LUMI'; position:absolute; font-family:'Playfair Display',serif; font-size:30vw; color:rgba(255,255,255,0.02); pointer-events:none; user-select:none; letter-spacing:0.1em; }
+    .auth-card { background:#FAF8F4; width:100%; max-width:420px; padding:3rem; position:relative; z-index:1; }
+
+    /* ── Inputs ── */
+    .field-input {
+      display:block; width:100%; background:#F3F0EA; border:1px solid #E8E3DB;
+      padding:0.75rem 0.875rem; font-family:'DM Sans',sans-serif; font-size:0.875rem;
+      color:#1A1A1A; outline:none; transition:border-color 0.2s; appearance:none; -webkit-appearance:none;
+    }
+    .field-input:focus { border-color:#C9A96E; }
+    .field-input::placeholder { color:#B5AFA7; }
+    .field-label { display:block; font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:#7A7065; margin-bottom:0.4rem; }
+
+    /* ── Buttons ── */
+    .btn-gold { background:#C9A96E; color:#FAF8F4; border:none; padding:0.8rem 1.75rem; font-family:'DM Sans',sans-serif; font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background 0.2s, transform 0.15s; }
+    .btn-gold:hover { background:#B8955A; transform:translateY(-1px); }
+    .btn-outline { background:transparent; color:#1A1A1A; border:1px solid #E8E3DB; padding:0.7rem 1.5rem; font-family:'DM Sans',sans-serif; font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:border-color 0.2s, color 0.2s; }
+    .btn-outline:hover { border-color:#C9A96E; color:#C9A96E; }
+    .btn-sm { padding:0.35rem 0.75rem; font-size:0.7rem; }
+    .btn-danger { background:#9B3D32; color:#FAF8F4; border:none; padding:0.35rem 0.75rem; font-family:'DM Sans',sans-serif; font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:background 0.2s; }
+    .btn-danger:hover { background:#7A2E25; }
+    .btn-success { background:#2E7D32; color:#FAF8F4; border:none; padding:0.35rem 0.75rem; font-family:'DM Sans',sans-serif; font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:background 0.2s; }
+    .btn-success:hover { background:#1B5E20; }
+
+    /* ── Layout ── */
+    #dashboard { display:none; }
+    .sidebar { width:240px; min-height:100vh; background:#1A1A1A; position:fixed; top:0; left:0; display:flex; flex-direction:column; padding:2rem 0; z-index:50; overflow-y:auto; }
+    .sidebar-logo { font-family:'Playfair Display',serif; font-size:1.4rem; color:#FAF8F4; letter-spacing:0.2em; padding:0 1.75rem; margin-bottom:0.2rem; }
+    .sidebar-sub { font-size:0.62rem; color:#5A5550; letter-spacing:0.14em; text-transform:uppercase; padding:0 1.75rem; margin-bottom:2rem; }
+    .sidebar-section { font-size:0.58rem; letter-spacing:0.16em; text-transform:uppercase; color:#4A4540; padding:0 1.75rem; margin:1rem 0 0.4rem; }
+    .nav-item { display:flex; align-items:center; gap:0.7rem; padding:0.65rem 1.75rem; font-size:0.83rem; color:#9A9390; cursor:pointer; transition:color 0.2s, background 0.2s; background:none; border:none; width:100%; text-align:left; font-family:'DM Sans',sans-serif; }
+    .nav-item:hover { color:#FAF8F4; background:rgba(255,255,255,0.04); }
+    .nav-item.active { color:#FAF8F4; background:rgba(201,169,110,0.1); border-left:2px solid #C9A96E; }
+    .sidebar-footer { margin-top:auto; padding:1.5rem 1.75rem 0; }
+    .main-content { margin-left:240px; padding:2.5rem; min-height:100vh; }
+    .gold-rule { height:1px; background:linear-gradient(90deg,transparent,#C9A96E,transparent); }
+
+    /* ── Cards ── */
+    .card { background:#FAF8F4; border:1px solid #E8E3DB; padding:1.75rem; }
+    .card-sm { background:#FAF8F4; border:1px solid #E8E3DB; padding:1.25rem; }
+
+    /* ── Table ── */
+    .table-wrap { background:#FAF8F4; border:1px solid #E8E3DB; overflow:hidden; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:640px; }
+    thead { background:#F3F0EA; border-bottom:1px solid #E8E3DB; }
+    th { font-size:0.63rem; letter-spacing:0.14em; text-transform:uppercase; color:#7A7065; padding:0.8rem 1.25rem; text-align:left; font-weight:500; }
+    td { padding:0.9rem 1.25rem; font-size:0.84rem; color:#1A1A1A; border-bottom:1px solid #F3F0EA; vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:#F8F6F2; }
+
+    /* ── Badges ── */
+    .badge { display:inline-block; font-size:0.63rem; letter-spacing:0.1em; text-transform:uppercase; padding:0.22rem 0.55rem; font-weight:500; }
+    .badge-pending   { background:#FDF6E8; color:#A0782A; border:1px solid #E8D5A3; }
+    .badge-confirmed { background:#EDF7ED; color:#2E7D32; border:1px solid #A5D6A7; }
+    .badge-cancelled { background:#FDECEA; color:#9B3D32; border:1px solid #F5C6C2; }
+    .badge-active    { background:#EDF7ED; color:#2E7D32; border:1px solid #A5D6A7; }
+    .badge-inactive  { background:#F3F0EA; color:#7A7065; border:1px solid #E8E3DB; }
+    .badge-owner     { background:#FDF6E8; color:#A0782A; border:1px solid #E8D5A3; }
+    .badge-artist    { background:#EEF2FF; color:#3730A3; border:1px solid #C7D2FE; }
+
+    /* ── Stat cards ── */
+    .stat-card { background:#FAF8F4; border:1px solid #E8E3DB; padding:1.4rem; }
+    .stat-number { font-family:'Playfair Display',serif; font-size:2rem; color:#1A1A1A; }
+    .stat-label { font-size:0.67rem; letter-spacing:0.12em; text-transform:uppercase; color:#7A7065; margin-top:0.2rem; }
+
+    /* ── Filters ── */
+    .filter-bar { display:flex; gap:0.6rem; margin-bottom:1.25rem; flex-wrap:wrap; align-items:center; }
+    .filter-btn { font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; padding:0.4rem 0.9rem; border:1px solid #E8E3DB; background:#FAF8F4; cursor:pointer; transition:border-color 0.2s, color 0.2s; font-family:'DM Sans',sans-serif; color:#7A7065; }
+    .filter-btn.active, .filter-btn:hover { border-color:#C9A96E; color:#C9A96E; }
+    .search-input { margin-left:auto; background:#FAF8F4; border:1px solid #E8E3DB; padding:0.4rem 0.875rem; font-family:'DM Sans',sans-serif; font-size:0.8rem; color:#1A1A1A; outline:none; min-width:200px; }
+    .search-input:focus { border-color:#C9A96E; }
+
+    /* ── Action btns ── */
+    .action-btn { font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; padding:0.28rem 0.65rem; border:1px solid currentColor; cursor:pointer; background:none; transition:background 0.15s,color 0.15s; font-family:'DM Sans',sans-serif; }
+    .action-confirm { color:#2E7D32; }
+    .action-confirm:hover { background:#2E7D32; color:white; border-color:#2E7D32; }
+    .action-cancel  { color:#9B3D32; }
+    .action-cancel:hover  { background:#9B3D32; color:white; border-color:#9B3D32; }
+    .action-edit    { color:#C9A96E; }
+    .action-edit:hover    { background:#C9A96E; color:white; border-color:#C9A96E; }
+    .action-delete  { color:#7A7065; }
+    .action-delete:hover  { background:#7A7065; color:white; border-color:#7A7065; }
+
+    /* ── Toggle switch ── */
+    .toggle { position:relative; display:inline-block; width:36px; height:20px; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; cursor:pointer; inset:0; background:#E8E3DB; transition:0.3s; border-radius:20px; }
+    .toggle-slider:before { position:absolute; content:""; height:14px; width:14px; left:3px; bottom:3px; background:#FAF8F4; transition:0.3s; border-radius:50%; }
+    input:checked + .toggle-slider { background:#C9A96E; }
+    input:checked + .toggle-slider:before { transform:translateX(16px); }
+
+    /* ── Modal ── */
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(10,8,6,0.6); backdrop-filter:blur(4px); z-index:200; align-items:center; justify-content:center; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:#FAF8F4; max-width:480px; width:100%; padding:2.5rem; position:relative; max-height:90vh; overflow-y:auto; }
+
+    /* ── Package editor card ── */
+    .pkg-card { background:#FAF8F4; border:1px solid #E8E3DB; padding:1.5rem; position:relative; transition:border-color 0.2s; }
+    .pkg-card:hover { border-color:#C9A96E; }
+
+    /* ── Alert ── */
+    .alert-success { background:#EDF7ED; border:1px solid #A5D6A7; color:#2E7D32; padding:0.7rem 1rem; font-size:0.82rem; margin-bottom:1rem; display:none; }
+    .alert-error   { background:#FDECEA; border:1px solid #F5C6C2; color:#9B3D32; padding:0.7rem 1rem; font-size:0.82rem; margin-bottom:1rem; display:none; }
+
+    .empty-state { padding:3.5rem; text-align:center; color:#7A7065; font-size:0.88rem; }
+    .section-header { margin-bottom:2rem; }
+    .section-eyebrow { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:#C9A96E; margin-bottom:0.3rem; }
+    .section-title { font-family:'Playfair Display',serif; font-size:1.6rem; }
+
+    @media (max-width:768px) {
+      .sidebar { width:200px; }
+      .main-content { margin-left:200px; padding:1.5rem; }
+    }
+    @media (max-width:640px) {
+      .sidebar { display:none; }
+      .main-content { margin-left:0; padding:1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════
+     LOGIN SCREEN
+════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#C9A96E;margin-bottom:0.5rem;">Staff Portal</p>
+    <h1 style="font-family:'Playfair Display',serif;font-size:1.875rem;margin-bottom:0.25rem;">Welcome Back</h1>
+    <p style="font-size:0.85rem;color:#7A7065;margin-bottom:2rem;">Sign in to manage appointments and studio settings.</p>
+    <div class="gold-rule" style="margin-bottom:2rem;"></div>
+    <div id="auth-error" class="alert-error">Incorrect username or password. Please try again.</div>
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div style="margin-bottom:1rem;">
+        <label class="field-label">Username</label>
+        <input type="text" id="login-username" class="field-input" placeholder="Enter your username" autocomplete="username" required />
+      </div>
+      <div style="margin-bottom:1.75rem;">
+        <label class="field-label">Password</label>
+        <input type="password" id="login-password" class="field-input" placeholder="Enter your password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-gold" style="width:100%;text-align:center;">Sign In &rarr;</button>
+    </form>
+    <p style="font-size:0.7rem;color:#B5AFA7;text-align:center;margin-top:1.5rem;">Lumi Lash Studio &mdash; Internal Use Only</p>
+    <p style="font-size:0.65rem;color:#B5AFA7;text-align:center;margin-top:0.5rem;"><a href="index.html" style="color:#C9A96E;text-decoration:none;">&larr; Back to website</a></p>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     DASHBOARD
+════════════════════════════ -->
+<div id="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div style="padding:0 1.75rem;margin-bottom:0.25rem;">
+      <a href="index.html" style="font-family:'Playfair Display',serif;font-size:1.4rem;color:#FAF8F4;letter-spacing:0.2em;text-decoration:none;">LUMI</a>
+    </div>
+    <div class="sidebar-sub">Staff Portal</div>
+
+    <div class="sidebar-section">Appointments</div>
+    <button class="nav-item active" data-tab="appointments" onclick="showTab('appointments',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      All Appointments
+    </button>
+    <button class="nav-item" data-tab="today" onclick="showTab('today',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Today's Schedule
+    </button>
+
+    <div class="sidebar-section" style="margin-top:1.5rem;">Studio CRM</div>
+    <button class="nav-item" data-tab="packages" onclick="showTab('packages',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8l-2 4h12l-2-4z"/></svg>
+      Services &amp; Packages
+    </button>
+    <button class="nav-item" data-tab="technicians" onclick="showTab('technicians',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Technicians
+    </button>
+    <button class="nav-item" data-tab="accounts" onclick="showTab('accounts',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      Staff Accounts
+    </button>
+    <button class="nav-item" data-tab="settings" onclick="showTab('settings',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="gold-rule" style="margin-bottom:1rem;"></div>
+      <div id="logged-in-user" style="font-size:0.72rem;color:#5A5550;margin-bottom:0.75rem;"></div>
+      <button onclick="handleLogout()" class="nav-item" style="padding-left:0;color:#7A7065;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- ══ TAB: ALL APPOINTMENTS ══ -->
+    <div id="tab-appointments" class="tab-panel">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <p class="section-eyebrow">Overview</p>
+          <h2 class="section-title">All Appointments</h2>
+        </div>
+        <div id="dashboard-date" style="font-size:0.8rem;color:#7A7065;"></div>
+      </div>
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+        <div class="stat-card"><div class="stat-number" id="stat-total">0</div><div class="stat-label">Total</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-pending" style="color:#A0782A;">0</div><div class="stat-label">Pending</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-confirmed" style="color:#2E7D32;">0</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-today">0</div><div class="stat-label">Today</div></div>
+      </div>
+      <!-- Filters -->
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setFilter('pending',this)">Pending</button>
+        <button class="filter-btn" onclick="setFilter('confirmed',this)">Confirmed</button>
+        <button class="filter-btn" onclick="setFilter('cancelled',this)">Cancelled</button>
+        <input type="search" class="search-input" id="search-input" placeholder="Search name or email…" oninput="renderApptTable()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th><th>Service</th><th>Technician</th><th>Date &amp; Time</th><th>Contact</th><th>Notes</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appt-tbody"><tr><td colspan="8" class="empty-state">No appointments yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ TAB: TODAY ══ -->
+    <div id="tab-today" class="tab-panel" style="display:none;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <p class="section-eyebrow">Schedule</p>
+          <h2 class="section-title">Today's Appointments</h2>
+        </div>
+        <div id="today-date-label" style="font-size:0.8rem;color:#7A7065;"></div>
+      </div>
+      <div id="today-list"></div>
+    </div>
+
+    <!-- ══ TAB: PACKAGES ══ -->
+    <div id="tab-packages" class="tab-panel" style="display:none;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <p class="section-eyebrow">CRM</p>
+          <h2 class="section-title">Services &amp; Packages</h2>
+        </div>
+        <button class="btn-gold btn-sm" onclick="addPackage()">+ Add Service</button>
+      </div>
+      <div id="pkg-alert-success" class="alert-success">Changes saved successfully.</div>
+      <p style="font-size:0.82rem;color:#7A7065;margin-bottom:1.5rem;">Edit your service offerings below. Changes update the booking form on your website instantly.</p>
+      <div id="packages-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
+      <div style="margin-top:1.5rem;display:flex;justify-content:flex-end;">
+        <button class="btn-gold" onclick="savePackages()">Save All Changes</button>
+      </div>
+    </div>
+
+    <!-- ══ TAB: TECHNICIANS ══ -->
+    <div id="tab-technicians" class="tab-panel" style="display:none;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <p class="section-eyebrow">CRM</p>
+          <h2 class="section-title">Technicians</h2>
+        </div>
+        <button class="btn-gold btn-sm" onclick="openTechModal()">+ Add Technician</button>
+      </div>
+      <div id="tech-alert-success" class="alert-success">Technician list updated.</div>
+      <p style="font-size:0.82rem;color:#7A7065;margin-bottom:1.5rem;">Active technicians appear in the booking form so clients can choose who they'd like to book with.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Title / Role</th><th>Status</th><th>Toggle Active</th><th>Actions</th></tr></thead>
+          <tbody id="tech-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ TAB: STAFF ACCOUNTS ══ -->
+    <div id="tab-accounts" class="tab-panel" style="display:none;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <p class="section-eyebrow">CRM</p>
+          <h2 class="section-title">Staff Accounts</h2>
+        </div>
+        <button class="btn-gold btn-sm" onclick="openUserModal()">+ Add Account</button>
+      </div>
+      <div id="accounts-alert-success" class="alert-success">Account updated successfully.</div>
+      <div id="accounts-alert-error" class="alert-error"></div>
+      <p style="font-size:0.82rem;color:#7A7065;margin-bottom:1.5rem;">Manage who can log into this staff portal. All passwords are stored locally in this browser.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Display Name</th><th>Username</th><th>Role</th><th>Actions</th></tr></thead>
+          <tbody id="accounts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ TAB: SETTINGS ══ -->
+    <div id="tab-settings" class="tab-panel" style="display:none;">
+      <div style="margin-bottom:2rem;">
+        <p class="section-eyebrow">CRM</p>
+        <h2 class="section-title">Studio Settings</h2>
+      </div>
+      <div id="settings-alert-success" class="alert-success">Settings saved.</div>
+      <form id="settings-form" onsubmit="saveSettings(event)" style="max-width:680px;">
+        <div class="card" style="margin-bottom:1.5rem;">
+          <p style="font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:#C9A96E;margin-bottom:1.25rem;">Studio Info</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+            <div>
+              <label class="field-label">Studio Name</label>
+              <input type="text" name="studioName" class="field-input" id="s-name" />
+            </div>
+            <div>
+              <label class="field-label">Tagline</label>
+              <input type="text" name="tagline" class="field-input" id="s-tagline" />
+            </div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label class="field-label">Address</label>
+            <input type="text" name="address" class="field-input" id="s-address" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div>
+              <label class="field-label">Phone</label>
+              <input type="text" name="phone" class="field-input" id="s-phone" />
+            </div>
+            <div>
+              <label class="field-label">Email</label>
+              <input type="email" name="email" class="field-input" id="s-email" />
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.5rem;">
+          <p style="font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:#C9A96E;margin-bottom:1.25rem;">Business Hours</p>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;" id="hours-grid">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:2rem;">
+          <p style="font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:#C9A96E;margin-bottom:1.25rem;">Social &amp; Links</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div>
+              <label class="field-label">Instagram Handle</label>
+              <input type="text" name="instagram" class="field-input" id="s-instagram" placeholder="@yourstudio" />
+            </div>
+            <div>
+              <label class="field-label">Booking URL (optional)</label>
+              <input type="url" name="bookingUrl" class="field-input" id="s-bookingurl" placeholder="https://…" />
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn-gold">Save Settings</button>
+      </form>
+    </div>
+
+  </main><!-- /main-content -->
+</div><!-- /dashboard -->
+
+<!-- ════════════════════════════
+     MODAL: ADD/EDIT TECHNICIAN
+════════════════════════════ -->
+<div id="tech-modal" class="modal-backdrop" onclick="closeModal('tech-modal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button onclick="closeModal('tech-modal')" style="position:absolute;top:1rem;right:1rem;background:none;border:none;cursor:pointer;font-size:1.5rem;color:#7A7065;line-height:1;">&times;</button>
+    <p class="section-eyebrow" style="margin-bottom:0.3rem;" id="tech-modal-eyebrow">Add</p>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem;" id="tech-modal-title">New Technician</h3>
+    <input type="hidden" id="tech-modal-id" />
+    <div style="margin-bottom:1rem;">
+      <label class="field-label">Full Name *</label>
+      <input type="text" id="tech-name-input" class="field-input" placeholder="e.g. Emma R." required />
+    </div>
+    <div style="margin-bottom:1.75rem;">
+      <label class="field-label">Title / Role</label>
+      <input type="text" id="tech-title-input" class="field-input" placeholder="e.g. Senior Lash Artist" />
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn-gold" onclick="saveTechnician()">Save</button>
+      <button class="btn-outline" onclick="closeModal('tech-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     MODAL: ADD/EDIT USER
+════════════════════════════ -->
+<div id="user-modal" class="modal-backdrop" onclick="closeModal('user-modal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button onclick="closeModal('user-modal')" style="position:absolute;top:1rem;right:1rem;background:none;border:none;cursor:pointer;font-size:1.5rem;color:#7A7065;line-height:1;">&times;</button>
+    <p class="section-eyebrow" style="margin-bottom:0.3rem;" id="user-modal-eyebrow">Add</p>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem;" id="user-modal-title">New Staff Account</h3>
+    <div id="user-modal-error" class="alert-error" style="margin-bottom:1rem;"></div>
+    <input type="hidden" id="user-modal-id" />
+    <div style="margin-bottom:1rem;">
+      <label class="field-label">Display Name *</label>
+      <input type="text" id="user-name-input" class="field-input" placeholder="e.g. Sophia L." />
+    </div>
+    <div style="margin-bottom:1rem;">
+      <label class="field-label">Username *</label>
+      <input type="text" id="user-username-input" class="field-input" placeholder="e.g. sophia" autocomplete="off" />
+    </div>
+    <div style="margin-bottom:1rem;">
+      <label class="field-label" id="user-pwd-label">Password *</label>
+      <input type="password" id="user-password-input" class="field-input" placeholder="Min 6 characters" autocomplete="new-password" />
+    </div>
+    <div style="margin-bottom:1.75rem;">
+      <label class="field-label">Role</label>
+      <select id="user-role-input" class="field-input">
+        <option value="Lash Artist">Lash Artist</option>
+        <option value="Receptionist">Receptionist</option>
+        <option value="Manager">Manager</option>
+        <option value="Owner">Owner</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn-gold" onclick="saveUser()">Save Account</button>
+      <button class="btn-outline" onclick="closeModal('user-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     MODAL: CHANGE PASSWORD
+════════════════════════════ -->
+<div id="pwd-modal" class="modal-backdrop" onclick="closeModal('pwd-modal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button onclick="closeModal('pwd-modal')" style="position:absolute;top:1rem;right:1rem;background:none;border:none;cursor:pointer;font-size:1.5rem;color:#7A7065;line-height:1;">&times;</button>
+    <p class="section-eyebrow" style="margin-bottom:0.3rem;">Security</p>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;">Change Password</h3>
+    <p id="pwd-modal-for" style="font-size:0.82rem;color:#7A7065;margin-bottom:1.5rem;"></p>
+    <div id="pwd-modal-error" class="alert-error" style="margin-bottom:1rem;"></div>
+    <input type="hidden" id="pwd-modal-id" />
+    <div style="margin-bottom:1rem;">
+      <label class="field-label">New Password *</label>
+      <input type="password" id="pwd-new-input" class="field-input" placeholder="Min 6 characters" autocomplete="new-password" />
+    </div>
+    <div style="margin-bottom:1.75rem;">
+      <label class="field-label">Confirm Password *</label>
+      <input type="password" id="pwd-confirm-input" class="field-input" placeholder="Repeat new password" autocomplete="new-password" />
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn-gold" onclick="savePassword()">Update Password</button>
+      <button class="btn-outline" onclick="closeModal('pwd-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DEFAULT DATA
+// ══════════════════════════════════════════════
+const DEFAULT_USERS = [
+  { id:'u1', name:'Studio Owner', username:'admin',   password:'lumilash2025', role:'Owner' },
+  { id:'u2', name:'Staff Member', username:'worker1', password:'lumi1234',     role:'Lash Artist' },
+];
+const DEFAULT_TECHNICIANS = [
+  { id:'t1', name:'Emma R.',   title:'Senior Lash Artist', active:true },
+  { id:'t2', name:'Sophia L.', title:'Lash Artist',        active:true },
+  { id:'t3', name:'Aria K.',   title:'Lash Artist',        active:true },
+];
+const DEFAULT_PACKAGES = [
+  { id:'p1', name:'Classic Lashes',   price:120, fillPrice:65,  duration:'1.5 hrs',   description:'One extension per natural lash — subtle, refined, effortlessly natural.', active:true },
+  { id:'p2', name:'Hybrid Lashes',    price:150, fillPrice:80,  duration:'2 hrs',     description:'Classic singles mixed with volume fans for texture and fullness.', active:true },
+  { id:'p3', name:'Volume Lashes',    price:175, fillPrice:95,  duration:'2–2.5 hrs', description:'Full, dramatic fan effect — our most-requested style.', active:true },
+  { id:'p4', name:'Mega Volume',      price:220, fillPrice:110, duration:'2.5 hrs',   description:'Maximum drama. Ultra-light mega fans for extraordinary density.', active:true },
+  { id:'p5', name:'Lash Lift & Tint', price:85,  fillPrice:null, duration:'1 hr',    description:'Your natural lashes, beautifully curled and darkened. Lasts 8 weeks.', active:true },
+];
+const DEFAULT_SETTINGS = {
+  studioName:'Lumi Lash Studio', tagline:'Where Every Look Begins',
+  address:'123 Beauty Lane, Suite 200, New York, NY 10001',
+  phone:'(212) 555-0147', email:'hello@lumilash.com', instagram:'@lumilashstudio', bookingUrl:'',
+  hours:{ Mon:'9:00 AM – 7:00 PM', Tue:'9:00 AM – 7:00 PM', Wed:'9:00 AM – 7:00 PM',
+          Thu:'9:00 AM – 7:00 PM', Fri:'9:00 AM – 7:00 PM', Sat:'9:00 AM – 5:00 PM', Sun:'Closed' }
+};
+
+// ══════════════════════════════════════════════
+// DATA GETTERS / SETTERS
+// ══════════════════════════════════════════════
+const get = key => JSON.parse(localStorage.getItem(key) || 'null');
+const set = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+const getUsers = () => get('lumi_users') || JSON.parse(JSON.stringify(DEFAULT_USERS));
+const getTechs = () => get('lumi_technicians') || JSON.parse(JSON.stringify(DEFAULT_TECHNICIANS));
+const getPkgs  = () => get('lumi_packages')    || JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+const getSettings = () => Object.assign({}, DEFAULT_SETTINGS, get('lumi_settings') || {});
+const getAppointments = () => get('lumi_appointments') || [];
+const saveAppointments = arr => set('lumi_appointments', arr);
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+let currentUser = null;
+let currentFilter = 'all';
+
+function handleLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const users = getUsers();
+  const match = users.find(x => x.username === u && x.password === p);
+  if (!match) { document.getElementById('auth-error').style.display = 'block'; return; }
+  sessionStorage.setItem('lumi_session', JSON.stringify(match));
+  currentUser = match;
+  bootDashboard(match);
+}
+
+function bootDashboard(user) {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('logged-in-user').textContent = user.name + ' · ' + user.role;
+  const dateStr = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('dashboard-date').textContent = dateStr;
+  document.getElementById('today-date-label').textContent = dateStr;
+  renderApptTable(); renderStats(); renderToday(); renderTechs(); renderPackages(); renderAccounts(); loadSettingsForm();
+}
+
+function handleLogout() {
+  sessionStorage.removeItem('lumi_session');
+  currentUser = null;
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('login-form').reset();
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = sessionStorage.getItem('lumi_session');
+  if (saved) { currentUser = JSON.parse(saved); bootDashboard(currentUser); }
+});
+
+// ══════════════════════════════════════════════
+// TAB NAV
+// ══════════════════════════════════════════════
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('tab-' + name).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'today') renderToday();
+  if (name === 'technicians') renderTechs();
+  if (name === 'accounts') renderAccounts();
+  if (name === 'packages') renderPackages();
+  if (name === 'settings') loadSettingsForm();
+}
+
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+});
+
+// ══════════════════════════════════════════════
+// APPOINTMENTS
+// ══════════════════════════════════════════════
+function updateStatus(id, status) {
+  const arr = getAppointments();
+  const i = arr.findIndex(a => a.id === id);
+  if (i > -1) { arr[i].status = status; saveAppointments(arr); }
+  renderApptTable(); renderStats(); renderToday();
+}
+function deleteAppt(id) {
+  if (!confirm('Delete this appointment?')) return;
+  saveAppointments(getAppointments().filter(a => a.id !== id));
+  renderApptTable(); renderStats(); renderToday();
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderApptTable();
+}
+
+function renderApptTable() {
+  const q = (document.getElementById('search-input')?.value||'').toLowerCase();
+  let data = getAppointments();
+  if (currentFilter !== 'all') data = data.filter(a => a.status === currentFilter);
+  if (q) data = data.filter(a => (a.name||'').toLowerCase().includes(q)||(a.email||'').toLowerCase().includes(q));
+  data.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const tbody = document.getElementById('appt-tbody');
+  if (!data.length) { tbody.innerHTML='<tr><td colspan="8" class="empty-state">No appointments found.</td></tr>'; return; }
+  tbody.innerHTML = data.map(a => {
+    const bc = a.status==='confirmed'?'badge-confirmed':a.status==='cancelled'?'badge-cancelled':'badge-pending';
+    const ds = a.date ? new Date(a.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
+    return `<tr>
+      <td><strong style="font-weight:500;">${esc(a.name)}</strong></td>
+      <td style="font-size:0.8rem;color:#7A7065;">${esc(a.service)}</td>
+      <td style="font-size:0.8rem;color:#7A7065;">${esc(a.technician||'Any')}</td>
+      <td style="white-space:nowrap;"><div style="font-weight:500;">${ds}</div><div style="font-size:0.76rem;color:#7A7065;">${esc(a.time)}</div></td>
+      <td style="font-size:0.8rem;"><div>${esc(a.email)}</div><div style="color:#7A7065;">${esc(a.phone)}</div></td>
+      <td style="font-size:0.78rem;color:#7A7065;max-width:140px;">${esc(a.notes)||'<span style="opacity:.35;">—</span>'}</td>
+      <td><span class="badge ${bc}">${a.status}</span></td>
+      <td><div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+        ${a.status!=='confirmed'?`<button class="action-btn action-confirm" onclick="updateStatus('${a.id}','confirmed')">Confirm</button>`:''}
+        ${a.status!=='cancelled'?`<button class="action-btn action-cancel"  onclick="updateStatus('${a.id}','cancelled')">Cancel</button>`:''}
+        <button class="action-btn action-delete" onclick="deleteAppt('${a.id}')">Delete</button>
+      </div></td></tr>`;
+  }).join('');
+}
+
+function renderStats() {
+  const all = getAppointments(); const ts = new Date().toISOString().split('T')[0];
+  document.getElementById('stat-total').textContent     = all.length;
+  document.getElementById('stat-pending').textContent   = all.filter(a=>a.status==='pending').length;
+  document.getElementById('stat-confirmed').textContent = all.filter(a=>a.status==='confirmed').length;
+  document.getElementById('stat-today').textContent     = all.filter(a=>a.date===ts).length;
+}
+
+function renderToday() {
+  const ts = new Date().toISOString().split('T')[0];
+  const list = getAppointments().filter(a=>a.date===ts).sort((a,b)=>a.time.localeCompare(b.time));
+  const c = document.getElementById('today-list');
+  if (!list.length) { c.innerHTML='<div class="card" style="text-align:center;padding:3rem;color:#7A7065;">No appointments scheduled for today.</div>'; return; }
+  c.innerHTML = list.map(a => {
+    const bc = a.status==='confirmed'?'badge-confirmed':a.status==='cancelled'?'badge-cancelled':'badge-pending';
+    return `<div class="card" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+      <div style="min-width:90px;text-align:center;border-right:1px solid #E8E3DB;padding-right:2rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.4rem;color:#C9A96E;">${esc(a.time)}</div>
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <div style="font-weight:500;margin-bottom:0.2rem;">${esc(a.name)}</div>
+        <div style="font-size:0.8rem;color:#7A7065;">${esc(a.service)}</div>
+        ${a.technician && a.technician!=='No Preference'?`<div style="font-size:0.76rem;color:#C9A96E;margin-top:0.2rem;">with ${esc(a.technician)}</div>`:''}
+        ${a.notes?`<div style="font-size:0.75rem;color:#B5AFA7;margin-top:0.3rem;">${esc(a.notes)}</div>`:''}
+      </div>
+      <div style="font-size:0.8rem;color:#7A7065;"><div>${esc(a.email)}</div><div>${esc(a.phone)}</div></div>
+      <span class="badge ${bc}">${a.status}</span>
+      <div style="display:flex;gap:0.35rem;">
+        ${a.status!=='confirmed'?`<button class="action-btn action-confirm" onclick="updateStatus('${a.id}','confirmed')">Confirm</button>`:''}
+        ${a.status!=='cancelled'?`<button class="action-btn action-cancel"  onclick="updateStatus('${a.id}','cancelled')">Cancel</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// TECHNICIANS
+// ══════════════════════════════════════════════
+function renderTechs() {
+  const techs = getTechs();
+  const tbody = document.getElementById('tech-tbody');
+  if (!techs.length) { tbody.innerHTML='<tr><td colspan="5" class="empty-state">No technicians added yet.</td></tr>'; return; }
+  tbody.innerHTML = techs.map(t => `
+    <tr>
+      <td><strong style="font-weight:500;">${esc(t.name)}</strong></td>
+      <td style="color:#7A7065;font-size:0.82rem;">${esc(t.title)||'—'}</td>
+      <td><span class="badge ${t.active?'badge-active':'badge-inactive'}">${t.active?'Active':'Inactive'}</span></td>
+      <td>
+        <label class="toggle"><input type="checkbox" ${t.active?'checked':''} onchange="toggleTech('${t.id}',this.checked)"><span class="toggle-slider"></span></label>
+      </td>
+      <td><div style="display:flex;gap:0.4rem;">
+        <button class="action-btn action-edit" onclick="openTechModal('${t.id}')">Edit</button>
+        <button class="action-btn action-delete" onclick="deleteTech('${t.id}')">Delete</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function toggleTech(id, active) {
+  const techs = getTechs(); const i = techs.findIndex(t=>t.id===id);
+  if (i>-1) { techs[i].active = active; set('lumi_technicians', techs); }
+  renderTechs(); showAlert('tech-alert-success');
+}
+
+function openTechModal(id) {
+  document.getElementById('tech-modal-id').value = id||'';
+  if (id) {
+    const t = getTechs().find(x=>x.id===id);
+    document.getElementById('tech-name-input').value  = t?.name||'';
+    document.getElementById('tech-title-input').value = t?.title||'';
+    document.getElementById('tech-modal-eyebrow').textContent = 'Edit';
+    document.getElementById('tech-modal-title').textContent   = 'Edit Technician';
+  } else {
+    document.getElementById('tech-name-input').value  = '';
+    document.getElementById('tech-title-input').value = '';
+    document.getElementById('tech-modal-eyebrow').textContent = 'Add';
+    document.getElementById('tech-modal-title').textContent   = 'New Technician';
+  }
+  openModal('tech-modal');
+}
+
+function saveTechnician() {
+  const name = document.getElementById('tech-name-input').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  const title = document.getElementById('tech-title-input').value.trim();
+  const id    = document.getElementById('tech-modal-id').value;
+  const techs = getTechs();
+  if (id) {
+    const i = techs.findIndex(t=>t.id===id);
+    if (i>-1) { techs[i].name = name; techs[i].title = title; }
+  } else {
+    techs.push({ id:'t'+Date.now(), name, title, active:true });
+  }
+  set('lumi_technicians', techs);
+  closeModal('tech-modal'); renderTechs(); showAlert('tech-alert-success');
+}
+
+function deleteTech(id) {
+  if (!confirm('Remove this technician?')) return;
+  set('lumi_technicians', getTechs().filter(t=>t.id!==id));
+  renderTechs(); showAlert('tech-alert-success');
+}
+
+// ══════════════════════════════════════════════
+// PACKAGES
+// ══════════════════════════════════════════════
+function renderPackages() {
+  const pkgs = getPkgs();
+  const el = document.getElementById('packages-list');
+  el.innerHTML = pkgs.map((p,i) => `
+    <div class="pkg-card" id="pkg-${p.id}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <span style="font-size:0.65rem;letter-spacing:0.14em;text-transform:uppercase;color:#C9A96E;">${String(i+1).padStart(2,'0')}</span>
+          <input type="text" class="field-input" style="width:220px;font-weight:500;" value="${esc(p.name)}" onchange="updatePkgField('${p.id}','name',this.value)" placeholder="Service name" />
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <label class="toggle" title="Active / Inactive"><input type="checkbox" ${p.active!==false?'checked':''} onchange="updatePkgField('${p.id}','active',this.checked)"><span class="toggle-slider"></span></label>
+          <span style="font-size:0.7rem;color:#7A7065;">${p.active!==false?'Visible':'Hidden'}</span>
+          <button class="action-btn action-delete" onclick="deletePkg('${p.id}')">Remove</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
+        <div>
+          <label class="field-label">Full Set Price ($)</label>
+          <input type="number" class="field-input" value="${p.price||''}" min="0" onchange="updatePkgField('${p.id}','price',+this.value)" placeholder="0" />
+        </div>
+        <div>
+          <label class="field-label">Fill Price ($) <span style="opacity:.5;">optional</span></label>
+          <input type="number" class="field-input" value="${p.fillPrice||''}" min="0" onchange="updatePkgField('${p.id}','fillPrice',this.value?+this.value:null)" placeholder="—" />
+        </div>
+        <div>
+          <label class="field-label">Duration</label>
+          <input type="text" class="field-input" value="${esc(p.duration||'')}" onchange="updatePkgField('${p.id}','duration',this.value)" placeholder="e.g. 1.5 hrs" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Description</label>
+        <input type="text" class="field-input" value="${esc(p.description||'')}" onchange="updatePkgField('${p.id}','description',this.value)" placeholder="Short description shown to clients…" />
+      </div>
+    </div>`).join('');
+}
+
+// In-memory edit buffer
+let pkgBuffer = null;
+function getPkgBuffer() { if (!pkgBuffer) pkgBuffer = getPkgs(); return pkgBuffer; }
+
+function updatePkgField(id, field, val) {
+  const buf = getPkgBuffer(); const i = buf.findIndex(p=>p.id===id);
+  if (i>-1) buf[i][field] = val;
+}
+function addPackage() {
+  const buf = getPkgBuffer();
+  buf.push({ id:'p'+Date.now(), name:'New Service', price:0, fillPrice:null, duration:'', description:'', active:true });
+  pkgBuffer = buf; renderPackages(); showAlert('pkg-alert-success');
+}
+function deletePkg(id) {
+  if (!confirm('Remove this service?')) return;
+  pkgBuffer = getPkgBuffer().filter(p=>p.id!==id);
+  renderPackages();
+}
+function savePackages() {
+  const buf = getPkgBuffer(); set('lumi_packages', buf); pkgBuffer = null;
+  showAlert('pkg-alert-success'); renderPackages();
+}
+
+// ══════════════════════════════════════════════
+// STAFF ACCOUNTS
+// ══════════════════════════════════════════════
+function renderAccounts() {
+  const users = getUsers();
+  const tbody = document.getElementById('accounts-tbody');
+  tbody.innerHTML = users.map(u => {
+    const rc = u.role==='Owner'?'badge-owner':'badge-artist';
+    const isSelf = currentUser && currentUser.username === u.username;
+    return `<tr>
+      <td><strong style="font-weight:500;">${esc(u.name)}</strong>${isSelf?'<span style="font-size:0.65rem;color:#C9A96E;margin-left:0.5rem;">(You)</span>':''}</td>
+      <td style="font-family:monospace;font-size:0.82rem;color:#7A7065;">${esc(u.username)}</td>
+      <td><span class="badge ${rc}">${esc(u.role)}</span></td>
+      <td><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+        <button class="action-btn action-edit" onclick="openUserModal('${u.id}')">Edit</button>
+        <button class="action-btn action-confirm" onclick="openPwdModal('${u.id}','${esc(u.name)}')">Change Password</button>
+        ${!isSelf?`<button class="action-btn action-delete" onclick="deleteUser('${u.id}')">Delete</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function openUserModal(id) {
+  document.getElementById('user-modal-id').value = id||'';
+  document.getElementById('user-modal-error').style.display = 'none';
+  if (id) {
+    const u = getUsers().find(x=>x.id===id);
+    document.getElementById('user-name-input').value     = u?.name||'';
+    document.getElementById('user-username-input').value = u?.username||'';
+    document.getElementById('user-password-input').value = '';
+    document.getElementById('user-role-input').value     = u?.role||'Lash Artist';
+    document.getElementById('user-pwd-label').textContent = 'New Password (leave blank to keep current)';
+    document.getElementById('user-modal-eyebrow').textContent = 'Edit';
+    document.getElementById('user-modal-title').textContent   = 'Edit Account';
+  } else {
+    document.getElementById('user-name-input').value     = '';
+    document.getElementById('user-username-input').value = '';
+    document.getElementById('user-password-input').value = '';
+    document.getElementById('user-role-input').value     = 'Lash Artist';
+    document.getElementById('user-pwd-label').textContent = 'Password *';
+    document.getElementById('user-modal-eyebrow').textContent = 'Add';
+    document.getElementById('user-modal-title').textContent   = 'New Staff Account';
+  }
+  openModal('user-modal');
+}
+
+function saveUser() {
+  const errEl = document.getElementById('user-modal-error');
+  errEl.style.display = 'none';
+  const id   = document.getElementById('user-modal-id').value;
+  const name = document.getElementById('user-name-input').value.trim();
+  const uname= document.getElementById('user-username-input').value.trim();
+  const pwd  = document.getElementById('user-password-input').value;
+  const role = document.getElementById('user-role-input').value;
+  if (!name || !uname) { errEl.textContent='Name and username are required.'; errEl.style.display='block'; return; }
+  const users = getUsers();
+  if (id) {
+    const i = users.findIndex(u=>u.id===id);
+    if (i>-1) { users[i].name=name; users[i].username=uname; users[i].role=role; if(pwd) users[i].password=pwd; }
+  } else {
+    if (!pwd || pwd.length<6) { errEl.textContent='Password must be at least 6 characters.'; errEl.style.display='block'; return; }
+    if (users.find(u=>u.username===uname)) { errEl.textContent='Username already exists.'; errEl.style.display='block'; return; }
+    users.push({ id:'u'+Date.now(), name, username:uname, password:pwd, role });
+  }
+  set('lumi_users', users);
+  closeModal('user-modal'); renderAccounts(); showAlert('accounts-alert-success');
+}
+
+function deleteUser(id) {
+  if (!confirm('Delete this staff account?')) return;
+  const users = getUsers().filter(u=>u.id!==id);
+  if (!users.find(u=>u.role==='Owner')) { alert("You can't delete the last Owner account."); return; }
+  set('lumi_users', users); renderAccounts();
+}
+
+function openPwdModal(id, name) {
+  document.getElementById('pwd-modal-id').value = id;
+  document.getElementById('pwd-modal-for').textContent = 'Changing password for: ' + name;
+  document.getElementById('pwd-new-input').value = '';
+  document.getElementById('pwd-confirm-input').value = '';
+  document.getElementById('pwd-modal-error').style.display = 'none';
+  openModal('pwd-modal');
+}
+
+function savePassword() {
+  const errEl = document.getElementById('pwd-modal-error');
+  errEl.style.display = 'none';
+  const id  = document.getElementById('pwd-modal-id').value;
+  const p1  = document.getElementById('pwd-new-input').value;
+  const p2  = document.getElementById('pwd-confirm-input').value;
+  if (!p1 || p1.length < 6) { errEl.textContent='Password must be at least 6 characters.'; errEl.style.display='block'; return; }
+  if (p1 !== p2) { errEl.textContent='Passwords do not match.'; errEl.style.display='block'; return; }
+  const users = getUsers(); const i = users.findIndex(u=>u.id===id);
+  if (i>-1) { users[i].password = p1; set('lumi_users', users); }
+  // Update session if changing own password
+  if (currentUser && currentUser.id === id) { currentUser.password = p1; sessionStorage.setItem('lumi_session', JSON.stringify(currentUser)); }
+  closeModal('pwd-modal'); renderAccounts(); showAlert('accounts-alert-success');
+}
+
+// ══════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function loadSettingsForm() {
+  const s = getSettings();
+  document.getElementById('s-name').value       = s.studioName||'';
+  document.getElementById('s-tagline').value    = s.tagline||'';
+  document.getElementById('s-address').value    = s.address||'';
+  document.getElementById('s-phone').value      = s.phone||'';
+  document.getElementById('s-email').value      = s.email||'';
+  document.getElementById('s-instagram').value  = s.instagram||'';
+  document.getElementById('s-bookingurl').value = s.bookingUrl||'';
+  // Hours
+  const grid = document.getElementById('hours-grid');
+  grid.innerHTML = DAYS.map(d => `
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <span style="font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:#7A7065;width:36px;">${d}</span>
+      <input type="text" class="field-input" style="flex:1;" value="${esc((s.hours||{})[d]||'')}" data-day="${d}" placeholder="e.g. 9:00 AM – 7:00 PM or Closed" />
+    </div>`).join('');
+}
+
+function saveSettings(e) {
+  e.preventDefault();
+  const s = getSettings();
+  s.studioName = document.getElementById('s-name').value.trim();
+  s.tagline    = document.getElementById('s-tagline').value.trim();
+  s.address    = document.getElementById('s-address').value.trim();
+  s.phone      = document.getElementById('s-phone').value.trim();
+  s.email      = document.getElementById('s-email').value.trim();
+  s.instagram  = document.getElementById('s-instagram').value.trim();
+  s.bookingUrl = document.getElementById('s-bookingurl').value.trim();
+  DAYS.forEach(d => {
+    const inp = document.querySelector(`#hours-grid input[data-day="${d}"]`);
+    if (inp) s.hours[d] = inp.value.trim();
+  });
+  set('lumi_settings', s);
+  showAlert('settings-alert-success');
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showAlert(id, duration=3000) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display='none'; }, duration);
+}
+</script>
+</body>
+</html>

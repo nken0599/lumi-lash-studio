@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumi Lash Studio — Where Every Look Begins</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@1,300;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bone:    '#FAF8F4',
+            ink:     '#1A1A1A',
+            gold:    '#C9A96E',
+            'gold-light': '#DFC08E',
+            divider: '#E8E3DB',
+            muted:   '#7A7065',
+          },
+          fontFamily: {
+            serif:  ['"Playfair Display"', 'Georgia', 'serif'],
+            sans:   ['"DM Sans"', 'system-ui', 'sans-serif'],
+            script: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: #FAF8F4; color: #1A1A1A; font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(.22,.68,0,1.2), transform 0.7s cubic-bezier(.22,.68,0,1.2);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.32s; }
+    .reveal-delay-4 { transition-delay: 0.44s; }
+
+    /* ── Nav ── */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+    }
+    #nav.scrolled {
+      background: rgba(250,248,244,0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #E8E3DB;
+    }
+    /* Force dark text once nav background is visible */
+    #nav.scrolled a:not(.btn-gold) {
+      color: #1A1A1A !important;
+    }
+    #nav.scrolled a:not(.btn-gold):hover {
+      color: #C9A96E !important;
+    }
+
+    /* ── Hero video ── */
+    #hero { position: relative; width: 100%; min-height: 100dvh; overflow: hidden; display: flex; align-items: flex-end; }
+    #hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(110deg, rgba(10,8,6,0.72) 0%, rgba(10,8,6,0.38) 55%, rgba(10,8,6,0.12) 100%);
+    }
+    #hero-content { position: relative; z-index: 2; }
+
+    /* ── Bento grid ── */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1px;
+      background: #E8E3DB;
+    }
+    .bento-cell { background: #FAF8F4; }
+    .bento-wide { grid-column: span 2; }
+
+    /* ── Gallery mosaic ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-rows: 280px 280px;
+      gap: 6px;
+    }
+    .gallery-grid .cell-tall { grid-row: span 2; }
+
+    /* ── Testimonial carousel ── */
+    .carousel-track {
+      display: flex;
+      gap: 1.5rem;
+      animation: marquee 32s linear infinite;
+      width: max-content;
+    }
+    .carousel-track:hover { animation-play-state: paused; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── Gold CTA button ── */
+    .btn-gold {
+      display: inline-block;
+      background: #C9A96E;
+      color: #FAF8F4;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.875rem 2.25rem;
+      border: 1px solid #C9A96E;
+      transition: background 0.25s, color 0.25s, transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-gold:hover { background: transparent; color: #C9A96E; transform: translateY(-2px); }
+
+    .btn-ghost {
+      display: inline-block;
+      background: transparent;
+      color: rgba(250,248,244,0.9);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.875rem 2.25rem;
+      border: 1px solid rgba(250,248,244,0.4);
+      transition: border-color 0.25s, color 0.25s, transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: #C9A96E; color: #C9A96E; transform: translateY(-2px); }
+
+    /* ── Service card hover ── */
+    .service-card {
+      transition: transform 0.3s cubic-bezier(.22,.68,0,1.2), box-shadow 0.3s;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(201,169,110,0.15);
+    }
+
+    /* ── Gallery hover ── */
+    .gallery-cell { position: relative; overflow: hidden; cursor: pointer; }
+    .gallery-cell img, .gallery-cell video {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s cubic-bezier(.22,.68,0,1.2);
+    }
+    .gallery-cell:hover img, .gallery-cell:hover video { transform: scale(1.05); }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,8,6,0.7) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.4s;
+      display: flex; align-items: flex-end; padding: 1.25rem;
+    }
+    .gallery-cell:hover .gallery-overlay { opacity: 1; }
+
+    /* ── Double bezel ── */
+    .double-bezel {
+      border: 1px solid #E8E3DB;
+      padding: 8px;
+    }
+    .double-bezel-inner {
+      border: 1px solid #C9A96E;
+      overflow: hidden;
+    }
+
+    /* ── Pricing card ── */
+    .pricing-card { background: #FAF8F4; border: 1px solid #E8E3DB; transition: border-color 0.3s, transform 0.3s; }
+    .pricing-card:hover { border-color: #C9A96E; transform: translateY(-4px); }
+    .pricing-featured { border-color: #C9A96E; background: #fff; }
+
+    /* ── Scroll indicator ── */
+    @keyframes bounce-slow {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(8px); }
+    }
+    .scroll-indicator { animation: bounce-slow 2.2s ease-in-out infinite; }
+
+    /* ── Decorative rule ── */
+    .gold-rule { height: 1px; background: linear-gradient(90deg, transparent, #C9A96E, transparent); }
+
+    /* ── Mobile nav ── */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: flex; }
+
+    /* Media queries */
+    @media (max-width: 768px) {
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .bento-wide { grid-column: span 2; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 200px 200px; }
+      .gallery-grid .cell-tall { grid-row: span 1; }
+    }
+    @media (max-width: 640px) {
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-wide { grid-column: span 1; }
+      .gallery-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, 200px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     NAV
+════════════════════════════════════════ -->
+<nav id="nav" class="px-8 md:px-16">
+  <div class="max-w-7xl mx-auto flex items-center justify-between h-20">
+    <!-- Wordmark -->
+    <a href="#hero" class="font-serif text-2xl tracking-widest text-bone" style="text-shadow:0 0 20px rgba(0,0,0,0.4)">
+      LUMI
+    </a>
+
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center gap-10">
+      <a href="#services"  class="text-bone/80 text-sm tracking-widest uppercase hover:text-gold transition-colors">Services</a>
+      <a href="#gallery"   class="text-bone/80 text-sm tracking-widest uppercase hover:text-gold transition-colors">Gallery</a>
+      <a href="#pricing"   class="text-bone/80 text-sm tracking-widest uppercase hover:text-gold transition-colors">Pricing</a>
+      <a href="admin.html" class="text-bone/40 text-xs tracking-widest uppercase hover:text-gold/70 transition-colors border border-bone/20 px-3 py-1.5 hover:border-gold/40">Staff</a>
+      <a href="#contact"   class="btn-gold text-xs">Book Now</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="hamburger" class="md:hidden text-bone" aria-label="Menu">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden flex-col gap-6 px-4 pb-8 pt-2 bg-ink/95 backdrop-blur-md">
+    <a href="#services" class="text-bone/80 text-sm tracking-widest uppercase">Services</a>
+    <a href="#gallery"  class="text-bone/80 text-sm tracking-widest uppercase">Gallery</a>
+    <a href="#pricing"  class="text-bone/80 text-sm tracking-widest uppercase">Pricing</a>
+    <a href="#contact"  class="btn-gold self-start text-xs">Book Now</a>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section id="hero">
+  <video id="hero-video" autoplay muted loop playsinline poster="open.jpg">
+    <source src="eyelash.mp4" type="video/mp4" />
+  </video>
+  <div id="hero-overlay"></div>
+
+  <div id="hero-content" class="w-full px-8 md:px-16 pb-20 md:pb-28">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-2xl">
+        <!-- Eyebrow -->
+        <p class="text-gold text-xs tracking-[0.25em] uppercase mb-6 font-sans font-light">
+          Est. 2019 &nbsp;·&nbsp; New York
+        </p>
+
+        <!-- Headline -->
+        <h1 class="font-serif text-5xl md:text-7xl text-bone leading-[1.05] mb-4">
+          Where Every<br />
+          <em class="italic text-gold-light">Look Begins.</em>
+        </h1>
+
+        <!-- Tagline -->
+        <p class="font-script text-2xl md:text-3xl text-bone/60 italic mb-10" style="font-style:italic">
+          Precision-crafted lash artistry for the woman who refuses to settle.
+        </p>
+
+        <!-- CTAs -->
+        <div class="flex flex-wrap gap-4">
+          <button onclick="openBookingModal()" class="btn-gold">Book Appointment</button>
+          <a href="#services" class="btn-ghost">Explore Services</a>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="mt-16 flex items-center gap-3 scroll-indicator">
+        <div class="w-px h-12 bg-bone/30"></div>
+        <span class="text-bone/40 text-xs tracking-widest uppercase font-sans">Scroll</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════ -->
+<section id="about" class="py-28 md:py-36 px-8 md:px-16">
+  <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 md:gap-24 items-center">
+    <!-- Text -->
+    <div>
+      <p class="text-gold text-xs tracking-[0.25em] uppercase mb-5 reveal">The Studio</p>
+      <h2 class="font-serif text-4xl md:text-5xl leading-tight mb-8 reveal reveal-delay-1">
+        Crafted for You,<br /><em>Designed to Last.</em>
+      </h2>
+      <p class="text-muted leading-relaxed mb-6 reveal reveal-delay-2">
+        At Lumi Lash Studio, we believe great lashes are more than a beauty treatment — they're a ritual.
+        Every set is hand-crafted by our certified artists using the finest Korean silk and mink fibers,
+        tailored precisely to your eye shape, lifestyle, and aesthetic.
+      </p>
+      <p class="text-muted leading-relaxed mb-10 reveal reveal-delay-2">
+        Located in the heart of New York City, our studio offers a calm, luxurious environment where
+        attention to detail meets genuine artistry. Whether you're looking for barely-there naturals or
+        full dramatic glamour — we've got you.
+      </p>
+
+      <!-- Stats -->
+      <div class="flex flex-wrap gap-4 reveal reveal-delay-3">
+        <div class="border border-divider px-6 py-4">
+          <p class="font-serif text-3xl text-gold">500+</p>
+          <p class="text-xs text-muted uppercase tracking-widest mt-1">Happy Clients</p>
+        </div>
+        <div class="border border-divider px-6 py-4">
+          <p class="font-serif text-3xl text-gold">5★</p>
+          <p class="text-xs text-muted uppercase tracking-widest mt-1">Average Rating</p>
+        </div>
+        <div class="border border-divider px-6 py-4">
+          <p class="font-serif text-3xl text-gold">6 Yrs</p>
+          <p class="text-xs text-muted uppercase tracking-widest mt-1">Experience</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Double-bezel image -->
+    <div class="double-bezel reveal reveal-delay-2">
+      <div class="double-bezel-inner" style="height: 520px;">
+        <img src="open.jpg" alt="Beautiful eyelash extensions" class="w-full h-full object-cover" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════ -->
+<section id="services" class="py-28 md:py-36 px-8 md:px-16" style="background:#F3F0EA">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-16 reveal">
+      <p class="text-gold text-xs tracking-[0.25em] uppercase mb-4">What We Offer</p>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <h2 class="font-serif text-4xl md:text-5xl leading-tight">
+          Our Signature<br /><em>Lash Services</em>
+        </h2>
+        <p class="text-muted max-w-xs text-sm leading-relaxed">
+          Every style is customized to suit your eye shape and personal aesthetic — no two sets are ever the same.
+        </p>
+      </div>
+    </div>
+
+    <!-- Bento grid -->
+    <div class="bento-grid reveal reveal-delay-1">
+
+      <!-- Card 1 — Classic (tall, featured) -->
+      <div class="bento-cell bento-wide service-card p-10 md:p-12 border-r border-divider">
+        <div class="flex items-start justify-between mb-8">
+          <span class="text-gold text-xs tracking-widest uppercase">01</span>
+          <svg width="32" height="32" fill="none" stroke="#C9A96E" stroke-width="1" viewBox="0 0 32 32">
+            <ellipse cx="16" cy="20" rx="12" ry="6" /><path d="M4 20 Q16 6 28 20"/>
+          </svg>
+        </div>
+        <h3 class="font-serif text-3xl mb-3">Volume Lashes</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">Full, dramatic fans crafted from ultra-fine fibers for a bold, dimensional look that commands attention. Our most-requested style.</p>
+        <div class="gold-rule mb-6"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-muted uppercase tracking-widest">2 – 2.5 hrs · lasts 3–4 wks</span>
+          <span class="font-serif text-2xl text-gold">$175</span>
+        </div>
+      </div>
+
+      <!-- Card 2 — Volume -->
+      <div class="bento-cell service-card p-8 md:p-10">
+        <span class="text-gold text-xs tracking-widest uppercase block mb-6">02</span>
+        <h3 class="font-serif text-2xl mb-3">Classic Lashes</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">One extension per natural lash — subtle, refined, effortlessly natural. Perfect for first-timers or everyday wear.</p>
+        <div class="gold-rule mb-5"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-muted uppercase tracking-widest">1.5 hrs</span>
+          <span class="font-serif text-xl text-gold">$120</span>
+        </div>
+      </div>
+
+      <!-- Card 3 — Hybrid -->
+      <div class="bento-cell service-card p-8 md:p-10 border-t border-divider">
+        <span class="text-gold text-xs tracking-widest uppercase block mb-6">03</span>
+        <h3 class="font-serif text-2xl mb-3">Hybrid Lashes</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">The perfect blend — classic singles mixed with volume fans for texture, fullness, and a naturally glamorous finish.</p>
+        <div class="gold-rule mb-5"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-muted uppercase tracking-widest">2 hrs</span>
+          <span class="font-serif text-xl text-gold">$150</span>
+        </div>
+      </div>
+
+      <!-- Card 4 — Mega Volume -->
+      <div class="bento-cell service-card p-8 md:p-10 border-t border-divider border-r border-divider">
+        <span class="text-gold text-xs tracking-widest uppercase block mb-6">04</span>
+        <h3 class="font-serif text-2xl mb-3">Mega Volume</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">Maximum drama. Ultra-light mega fans stacked for extraordinary density — for those who want to be unforgettable.</p>
+        <div class="gold-rule mb-5"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-muted uppercase tracking-widest">2.5 hrs</span>
+          <span class="font-serif text-xl text-gold">$220</span>
+        </div>
+      </div>
+
+      <!-- Card 5 — Lash Lift -->
+      <div class="bento-cell service-card p-8 md:p-10 border-t border-divider">
+        <span class="text-gold text-xs tracking-widest uppercase block mb-6">05</span>
+        <h3 class="font-serif text-2xl mb-3">Lash Lift & Tint</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">Your natural lashes, beautifully curled and darkened. Low-maintenance perfection that lasts up to 8 weeks.</p>
+        <div class="gold-rule mb-5"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-muted uppercase tracking-widest">1 hr</span>
+          <span class="font-serif text-xl text-gold">$85</span>
+        </div>
+      </div>
+
+    </div><!-- /bento -->
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     GALLERY
+════════════════════════════════════════ -->
+<section id="gallery" class="py-28 md:py-36 px-8 md:px-16">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-12 reveal">
+      <p class="text-gold text-xs tracking-[0.25em] uppercase mb-4">Portfolio</p>
+      <h2 class="font-serif text-4xl md:text-5xl">The Work</h2>
+    </div>
+
+    <!-- Mosaic grid -->
+    <div class="gallery-grid reveal reveal-delay-1">
+
+      <!-- Cell 1 — tall left -->
+      <div class="gallery-cell cell-tall">
+        <img src="closed.jpg" alt="Closed eye with classic lash extensions" />
+        <div class="gallery-overlay">
+          <p class="font-script italic text-bone text-xl">Classic Set</p>
+        </div>
+      </div>
+
+      <!-- Cell 2 — top right -->
+      <div class="gallery-cell">
+        <img src="open.jpg" alt="Open eye with volume extensions" />
+        <div class="gallery-overlay">
+          <p class="font-script italic text-bone text-xl">Volume Set</p>
+        </div>
+      </div>
+
+      <!-- Cell 3 — video cell -->
+      <div class="gallery-cell">
+        <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;">
+          <source src="eye open.mp4" type="video/mp4" />
+        </video>
+        <div class="gallery-overlay">
+          <p class="font-script italic text-bone text-xl">The Reveal</p>
+        </div>
+      </div>
+
+      <!-- Cell 4 — bottom mid -->
+      <div class="gallery-cell">
+        <img src="closed.jpg" alt="Before and after comparison" style="filter:sepia(0.12) contrast(1.05);" />
+        <div class="gallery-overlay">
+          <p class="font-script italic text-bone text-xl">Hybrid Set</p>
+        </div>
+      </div>
+
+      <!-- Cell 5 — bottom right -->
+      <div class="gallery-cell">
+        <img src="open.jpg" alt="Lash lift result" style="filter:brightness(0.95) saturate(1.1);" />
+        <div class="gallery-overlay">
+          <p class="font-script italic text-bone text-xl">Lash Lift</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PRICING
+════════════════════════════════════════ -->
+<section id="pricing" class="py-28 md:py-36 px-8 md:px-16" style="background:#F3F0EA">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-16 reveal">
+      <p class="text-gold text-xs tracking-[0.25em] uppercase mb-4">Investment</p>
+      <h2 class="font-serif text-4xl md:text-5xl">Simple, Transparent<br /><em>Pricing</em></h2>
+    </div>
+
+    <!-- Staggered pricing cards -->
+    <div class="grid md:grid-cols-3 gap-6 items-start">
+
+      <!-- Essential -->
+      <div class="pricing-card p-8 md:p-10 reveal">
+        <p class="text-xs text-muted uppercase tracking-widest mb-6">Essential</p>
+        <h3 class="font-serif text-3xl mb-1">Classic</h3>
+        <p class="font-script italic text-muted text-lg mb-8">Full Set</p>
+        <p class="font-serif text-5xl text-ink mb-2">$120</p>
+        <p class="text-xs text-muted mb-10">Starting price · fills from $65</p>
+        <div class="gold-rule mb-8"></div>
+        <ul class="space-y-3 text-sm text-muted mb-10">
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> 1:1 lash application</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Korean silk fibers</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Lasts 3–4 weeks</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Aftercare kit included</li>
+        </ul>
+        <button onclick="openBookingModal()" class="btn-gold w-full text-center block">Book Now</button>
+      </div>
+
+      <!-- Signature (featured) — offset up -->
+      <div class="pricing-card pricing-featured p-8 md:p-10 reveal reveal-delay-1 md:-mt-6 relative">
+        <div class="absolute top-5 right-5 bg-gold text-bone text-xs px-3 py-1 uppercase tracking-widest font-sans">Most Popular</div>
+        <p class="text-xs text-gold uppercase tracking-widest mb-6">Signature</p>
+        <h3 class="font-serif text-3xl mb-1">Hybrid</h3>
+        <p class="font-script italic text-muted text-lg mb-8">Full Set</p>
+        <p class="font-serif text-5xl text-ink mb-2">$150</p>
+        <p class="text-xs text-muted mb-10">Starting price · fills from $80</p>
+        <div class="gold-rule mb-8"></div>
+        <ul class="space-y-3 text-sm text-muted mb-10">
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Classic + volume mixed fans</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Customized to eye shape</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Lasts 3–5 weeks</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Aftercare kit included</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Style consultation</li>
+        </ul>
+        <button onclick="openBookingModal()" class="btn-gold w-full text-center block">Book Now</button>
+      </div>
+
+      <!-- Luxury -->
+      <div class="pricing-card p-8 md:p-10 reveal reveal-delay-2">
+        <p class="text-xs text-muted uppercase tracking-widest mb-6">Luxury</p>
+        <h3 class="font-serif text-3xl mb-1">Volume</h3>
+        <p class="font-script italic text-muted text-lg mb-8">Full Set</p>
+        <p class="font-serif text-5xl text-ink mb-2">$175</p>
+        <p class="text-xs text-muted mb-10">Starting price · fills from $95</p>
+        <div class="gold-rule mb-8"></div>
+        <ul class="space-y-3 text-sm text-muted mb-10">
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Hand-crafted volume fans</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Ultra-fine lightweight fibers</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Lasts 4–5 weeks</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Premium aftercare kit</li>
+          <li class="flex items-start gap-2"><span class="text-gold mt-0.5">—</span> Priority booking access</li>
+        </ul>
+        <button onclick="openBookingModal()" class="btn-gold w-full text-center block">Book Now</button>
+      </div>
+
+    </div>
+
+    <p class="text-center text-xs text-muted mt-10 reveal">
+      All prices are for new full sets. Fill pricing varies by retention and time since last appointment.
+    </p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════ -->
+<section class="py-28 md:py-36 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-8 md:px-16 mb-12 reveal">
+    <p class="text-gold text-xs tracking-[0.25em] uppercase mb-4">Kind Words</p>
+    <h2 class="font-serif text-4xl md:text-5xl">What Our Clients<br /><em>Are Saying</em></h2>
+  </div>
+
+  <!-- Carousel -->
+  <div style="overflow:hidden; padding: 0.5rem 0;">
+    <div class="carousel-track">
+      <!-- Cards set 1 -->
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"I've been coming to Lumi for two years and I would never go anywhere else. My lashes look incredible every single time."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Sarah M.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"The most relaxing experience — I always fall asleep in the chair. And the results speak for themselves. Absolute perfection."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Jessica T.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"I got hybrid lashes for my wedding and I cried happy tears at how gorgeous they looked in photos. Worth every penny."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Priya K.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"Finally found a studio that truly listens. They customized my set to suit my almond-shaped eyes and I've never looked better."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Natalie R.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"Lumi is truly in a league of its own. The studio is beautiful, the team is talented, and my lashes last forever. 10/10 always."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Amanda L.</p>
+      </div>
+      <!-- Duplicate for infinite loop -->
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"I've been coming to Lumi for two years and I would never go anywhere else. My lashes look incredible every single time."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Sarah M.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"The most relaxing experience — I always fall asleep in the chair. And the results speak for themselves. Absolute perfection."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Jessica T.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"I got hybrid lashes for my wedding and I cried happy tears at how gorgeous they looked in photos. Worth every penny."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Priya K.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"Finally found a studio that truly listens. They customized my set to suit my almond-shaped eyes and I've never looked better."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Natalie R.</p>
+      </div>
+      <div class="min-w-[320px] max-w-[320px] border border-divider p-8 bg-bone flex-shrink-0">
+        <p class="text-gold text-sm mb-4">★★★★★</p>
+        <p class="font-script italic text-xl text-muted leading-relaxed mb-6">"Lumi is truly in a league of its own. The studio is beautiful, the team is talented, and my lashes last forever. 10/10 always."</p>
+        <p class="text-xs text-ink uppercase tracking-widest">— Amanda L.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     BOOKING CTA
+════════════════════════════════════════ -->
+<section id="contact" style="background:#1A1A1A" class="py-36 md:py-44 px-8 md:px-16 relative overflow-hidden">
+  <!-- Decorative script -->
+  <p class="absolute inset-0 flex items-center justify-center font-script italic text-bone/[0.03] text-[12vw] leading-none pointer-events-none select-none whitespace-nowrap">
+    Lumi Lash Studio
+  </p>
+
+  <div class="max-w-4xl mx-auto relative z-10 text-center">
+    <p class="text-gold text-xs tracking-[0.25em] uppercase mb-6 reveal">Ready to Glow?</p>
+    <h2 class="font-serif text-4xl md:text-6xl text-bone leading-tight mb-6 reveal reveal-delay-1">
+      Book Your<br /><em class="text-gold-light">Appointment Today</em>
+    </h2>
+    <p class="text-bone/50 text-sm leading-relaxed max-w-md mx-auto mb-14 reveal reveal-delay-2">
+      Slots fill fast — secure yours now and step into the most confident version of yourself.
+    </p>
+
+    <!-- Glass card -->
+    <div class="border border-white/10 p-8 md:p-12 mb-10 reveal reveal-delay-3" style="background:rgba(255,255,255,0.05); backdrop-filter:blur(12px);">
+      <div class="grid md:grid-cols-3 gap-8 mb-10 text-left">
+        <div>
+          <p class="text-xs text-gold uppercase tracking-widest mb-2">Location</p>
+          <p class="text-bone/80 text-sm">123 Beauty Lane, Suite 200<br />New York, NY 10001</p>
+        </div>
+        <div>
+          <p class="text-xs text-gold uppercase tracking-widest mb-2">Hours</p>
+          <p class="text-bone/80 text-sm">Mon–Fri: 9am – 7pm<br />Sat: 9am – 5pm &nbsp;·&nbsp; Sun: Closed</p>
+        </div>
+        <div>
+          <p class="text-xs text-gold uppercase tracking-widest mb-2">Contact</p>
+          <p class="text-bone/80 text-sm">(212) 555-0147<br />hello@lumilash.com</p>
+        </div>
+      </div>
+      <button onclick="openBookingModal()" class="btn-gold text-sm px-12 py-4">
+        Book Appointment &rarr;
+      </button>
+    </div>
+
+    <p class="text-bone/25 text-xs tracking-widest">@lumilashstudio &nbsp;·&nbsp; Instagram &nbsp;·&nbsp; New York City</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="py-16 px-8 md:px-16" style="background:#111110">
+  <div class="max-w-7xl mx-auto">
+    <div class="gold-rule mb-12"></div>
+    <div class="grid md:grid-cols-3 gap-10 mb-12">
+      <!-- Brand -->
+      <div>
+        <p class="font-serif text-2xl text-bone tracking-widest mb-3">LUMI</p>
+        <p class="text-muted text-sm leading-relaxed">Where Every Look Begins.<br />Precision lash artistry in New York City.</p>
+      </div>
+      <!-- Links -->
+      <div>
+        <p class="text-xs text-gold uppercase tracking-widest mb-5">Navigation</p>
+        <ul class="space-y-2">
+          <li><a href="#about"    class="text-muted text-sm hover:text-bone transition-colors">About</a></li>
+          <li><a href="#services" class="text-muted text-sm hover:text-bone transition-colors">Services</a></li>
+          <li><a href="#gallery"  class="text-muted text-sm hover:text-bone transition-colors">Gallery</a></li>
+          <li><a href="#pricing"  class="text-muted text-sm hover:text-bone transition-colors">Pricing</a></li>
+          <li><a href="#contact"  class="text-muted text-sm hover:text-bone transition-colors">Book Now</a></li>
+        </ul>
+      </div>
+      <!-- Contact -->
+      <div>
+        <p class="text-xs text-gold uppercase tracking-widest mb-5">Contact</p>
+        <ul class="space-y-2 text-muted text-sm">
+          <li>(212) 555-0147</li>
+          <li>hello@lumilash.com</li>
+          <li>123 Beauty Lane, Suite 200</li>
+          <li>New York, NY 10001</li>
+        </ul>
+      </div>
+    </div>
+    <div class="gold-rule mb-6"></div>
+    <div class="flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-muted">
+      <p>&copy; 2025 Lumi Lash Studio. All rights reserved.</p>
+      <p class="italic">Designed for portfolio purposes only.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════
+     BOOKING MODAL
+════════════════════════════════════════ -->
+<div id="booking-modal" style="display:none; position:fixed; inset:0; z-index:500; overflow-y:auto; background:rgba(10,8,6,0.7); backdrop-filter:blur(6px);" onclick="handleModalBackdrop(event)">
+  <div style="min-height:100%; display:flex; align-items:center; justify-content:center; padding:2rem;">
+    <div id="modal-box" style="background:#FAF8F4; max-width:560px; width:100%; padding:3rem; position:relative;" onclick="event.stopPropagation()">
+
+      <!-- Close -->
+      <button onclick="closeBookingModal()" style="position:absolute; top:1.25rem; right:1.25rem; background:none; border:none; cursor:pointer; color:#7A7065; font-size:1.5rem; line-height:1;">&times;</button>
+
+      <!-- Header -->
+      <p style="font-family:'DM Sans',sans-serif; font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:#C9A96E; margin-bottom:0.75rem;">Book an Appointment</p>
+      <h2 style="font-family:'Playfair Display',serif; font-size:2rem; color:#1A1A1A; margin:0 0 0.25rem;">Reserve Your Session</h2>
+      <p style="font-family:'Cormorant Garamond',serif; font-style:italic; color:#7A7065; margin:0 0 2rem; font-size:1.1rem;">We'll confirm within 24 hours.</p>
+      <div style="height:1px; background:linear-gradient(90deg,transparent,#C9A96E,transparent); margin-bottom:2rem;"></div>
+
+      <!-- Success message (hidden by default) -->
+      <div id="booking-success" style="display:none; text-align:center; padding:2rem 0;">
+        <div style="font-size:2.5rem; margin-bottom:1rem;">✓</div>
+        <h3 style="font-family:'Playfair Display',serif; font-size:1.5rem; color:#1A1A1A; margin:0 0 0.5rem;">Request Sent!</h3>
+        <p style="font-family:'DM Sans',sans-serif; color:#7A7065; font-size:0.9rem; margin:0 0 1.5rem;">We've received your booking request and will reach out to confirm within 24 hours.</p>
+        <button onclick="closeBookingModal()" style="font-family:'DM Sans',sans-serif; font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase; background:#C9A96E; color:#FAF8F4; border:none; padding:0.875rem 2.5rem; cursor:pointer;">Done</button>
+      </div>
+
+      <!-- Form -->
+      <form id="booking-form" onsubmit="submitBooking(event)">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" required placeholder="Jane Smith" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Phone *</label>
+            <input type="tel" name="phone" required placeholder="(212) 555-0000" class="form-input" />
+          </div>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" required placeholder="jane@example.com" class="form-input" />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Service *</label>
+          <select name="service" required class="form-input" id="service-select">
+            <option value="" disabled selected>Select a service…</option>
+          </select>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Preferred Technician</label>
+          <select name="technician" class="form-input" id="technician-select">
+            <option value="No Preference">No Preference (Any Available)</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <label class="form-label">Preferred Date *</label>
+            <input type="date" name="date" required class="form-input" id="date-input" />
+          </div>
+          <div>
+            <label class="form-label">Preferred Time *</label>
+            <select name="time" required class="form-input">
+              <option value="" disabled selected>Select time…</option>
+              <option>9:00 AM</option>
+              <option>10:00 AM</option>
+              <option>11:00 AM</option>
+              <option>12:00 PM</option>
+              <option>1:00 PM</option>
+              <option>2:00 PM</option>
+              <option>3:00 PM</option>
+              <option>4:00 PM</option>
+              <option>5:00 PM</option>
+              <option>6:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:2rem;">
+          <label class="form-label">Notes / Special Requests</label>
+          <textarea name="notes" rows="3" placeholder="Any allergies, past reactions, or style preferences…" class="form-input" style="resize:vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn-gold" style="width:100%; text-align:center; border:none; cursor:pointer; font-size:0.85rem; padding:1rem;">
+          Submit Booking Request &rarr;
+        </button>
+        <p style="font-family:'DM Sans',sans-serif; font-size:0.72rem; color:#7A7065; text-align:center; margin-top:1rem;">
+          By submitting you agree to our cancellation policy. A 24-hour notice is required.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-label {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7A7065;
+    margin-bottom: 0.4rem;
+  }
+  .form-input {
+    display: block;
+    width: 100%;
+    background: #F3F0EA;
+    border: 1px solid #E8E3DB;
+    border-radius: 0;
+    padding: 0.75rem 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: #1A1A1A;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus { border-color: #C9A96E; }
+  .form-input::placeholder { color: #B5AFA7; }
+</style>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+  // ── 1. Nav scroll effect ──
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  }, { passive: true });
+
+  // ── 2. Scroll reveal ──
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── 3. Smooth scroll for nav links ──
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Close mobile menu if open
+        document.getElementById('mobile-menu').classList.remove('open');
+      }
+    });
+  });
+
+  // ── 4. Mobile hamburger ──
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  });
+
+  // Nav color is now handled purely via CSS: #nav.scrolled a { color: #1A1A1A }
+
+  // ── 5. Booking Modal ──
+  const DEFAULT_PACKAGES = [
+    { id:'1', name:'Classic Lashes',   price:120, fillPrice:65,  duration:'1.5 hrs', active:true },
+    { id:'2', name:'Hybrid Lashes',    price:150, fillPrice:80,  duration:'2 hrs',   active:true },
+    { id:'3', name:'Volume Lashes',    price:175, fillPrice:95,  duration:'2–2.5 hrs', active:true },
+    { id:'4', name:'Mega Volume',      price:220, fillPrice:110, duration:'2.5 hrs', active:true },
+    { id:'5', name:'Lash Lift & Tint', price:85,  fillPrice:null, duration:'1 hr',  active:true },
+  ];
+  const DEFAULT_TECHNICIANS = [
+    { id:'1', name:'Emma R.',   title:'Senior Lash Artist', active:true },
+    { id:'2', name:'Sophia L.', title:'Lash Artist',        active:true },
+    { id:'3', name:'Aria K.',   title:'Lash Artist',        active:true },
+  ];
+
+  function loadBookingOptions() {
+    // Packages → service dropdown
+    const pkgs = JSON.parse(localStorage.getItem('lumi_packages') || 'null') || DEFAULT_PACKAGES;
+    const svcSel = document.getElementById('service-select');
+    svcSel.innerHTML = '<option value="" disabled selected>Select a service…</option>';
+    pkgs.filter(p => p.active !== false).forEach(p => {
+      const opt = document.createElement('option');
+      const fill = p.fillPrice ? ` · Fill from $${p.fillPrice}` : '';
+      opt.value = p.name;
+      opt.textContent = `${p.name} — Full Set $${p.price}${fill}`;
+      svcSel.appendChild(opt);
+    });
+    // Add fill options
+    pkgs.filter(p => p.active !== false && p.fillPrice).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.name + ' — Fill';
+      opt.textContent = `${p.name} — Fill $${p.fillPrice}`;
+      svcSel.appendChild(opt);
+    });
+
+    // Technicians → dropdown
+    const techs = JSON.parse(localStorage.getItem('lumi_technicians') || 'null') || DEFAULT_TECHNICIANS;
+    const techSel = document.getElementById('technician-select');
+    techSel.innerHTML = '<option value="No Preference">No Preference (Any Available)</option>';
+    techs.filter(t => t.active !== false).forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.name;
+      opt.textContent = t.name + (t.title ? '  —  ' + t.title : '');
+      techSel.appendChild(opt);
+    });
+  }
+
+  function openBookingModal() {
+    document.getElementById('booking-modal').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date-input').min = today;
+    loadBookingOptions();
+  }
+
+  function closeBookingModal() {
+    document.getElementById('booking-modal').style.display = 'none';
+    document.body.style.overflow = '';
+    // Reset form & success message
+    document.getElementById('booking-form').style.display = 'block';
+    document.getElementById('booking-success').style.display = 'none';
+    document.getElementById('booking-form').reset();
+  }
+
+  function handleModalBackdrop(e) {
+    if (e.target === document.getElementById('booking-modal')) closeBookingModal();
+  }
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeBookingModal();
+  });
+
+  function submitBooking(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = Object.fromEntries(new FormData(form));
+    const appointment = {
+      id: Date.now().toString(),
+      ...data,
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
+    // Save to localStorage
+    const existing = JSON.parse(localStorage.getItem('lumi_appointments') || '[]');
+    existing.push(appointment);
+    localStorage.setItem('lumi_appointments', JSON.stringify(existing));
+    // Show success
+    form.style.display = 'none';
+    document.getElementById('booking-success').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
